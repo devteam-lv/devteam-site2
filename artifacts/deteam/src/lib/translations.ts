@@ -6,12 +6,16 @@ export const translations = {
       results: "Results",
       blog: "Blog",
       contact: "Contact",
+      language: "Language",
+      menuOpen: "Open navigation menu",
+      menuClose: "Close navigation menu",
+      home: "DEVTEAM home",
       cta: "Get a Free Audit"
     },
     hero: {
       tagline: "Based in Riga · Working across Europe",
       title: "GROW SMARTER,\nNOT LOUDER",
-      subtitle: "We're a young, hungry SEO & digital agency from Riga. Small team, full focus on your results — no junior handoffs, no bloated retainers.",
+      subtitle: "We're a focused SEO and digital agency from Riga, helping ambitious businesses grow with clear priorities and measurable results.",
       primaryCta: "Get a Free Audit",
       secondaryCta: "See what we do"
     },
@@ -107,37 +111,7 @@ export const translations = {
     blog: {
       label: "// KNOWLEDGE BASE",
       title: "FROM THE BLOG",
-      subtitle: "Practical SEO and digital marketing insights — no fluff, just tactics that work in 2025.",
-      posts: [
-        {
-          tag: "SEO",
-          date: "May 2025",
-          title: "Why Your Latvian Business Is Invisible on Google (And How to Fix It)",
-          desc: "Most local businesses in Riga are making the same 5 technical mistakes. Here's a quick checklist to find out if you're one of them.",
-          cta: "Read article"
-        },
-        {
-          tag: "Google Ads",
-          date: "April 2025",
-          title: "Google Ads in 2025: What's Changed and What's Still Working",
-          desc: "AI-powered bidding, Performance Max campaigns, and the death of exact match — what actually matters for Baltic market advertisers right now.",
-          cta: "Read article"
-        },
-        {
-          tag: "Strategy",
-          date: "March 2025",
-          title: "SEO vs PPC: Which Should a Small Business in Latvia Invest in First?",
-          desc: "The honest answer depends on your timeline, budget and competition level. We break it down with real numbers from the Latvian market.",
-          cta: "Read article"
-        },
-        {
-          tag: "Web",
-          date: "February 2025",
-          title: "Core Web Vitals in 2025: A Plain-English Guide for Business Owners",
-          desc: "Google's page experience signals explained without jargon. Plus: how to check your score in 5 minutes and what to do if it's bad.",
-          cta: "Read article"
-        }
-      ]
+      subtitle: "Practical SEO, advertising and web insights for making clearer digital growth decisions."
     },
     faq: {
       label: "// QUESTIONS",
@@ -163,7 +137,11 @@ export const translations = {
       message: "Tell us about your business — what's your goal?",
       submit: "Send Message →",
       info: "",
-      whatsapp: "WhatsApp / Telegram on request"
+      whatsapp: "WhatsApp / Telegram on request",
+      success: "Thanks — your message has been sent. We’ll be in touch soon.",
+      error: "We couldn’t send your message. Please try again in a moment.",
+      language: "en",
+      sending: "Sending…"
     },
     footer: {
       tagline: "SEO · PPC · Web · Social · Email",
@@ -177,12 +155,16 @@ export const translations = {
       results: "Rezultāti",
       blog: "Blogs",
       contact: "Kontakti",
+      language: "Valoda",
+      menuOpen: "Atvērt navigācijas izvēlni",
+      menuClose: "Aizvērt navigācijas izvēlni",
+      home: "DEVTEAM sākums",
       cta: "Bezmaksas audits"
     },
     hero: {
       tagline: "Rīgā dibināts · Strādā visā Eiropā",
       title: "AUGT GUDRĀK,\nNEVIS SKAĻĀK",
-      subtitle: "Esam jauna, motivēta SEO un digitālā mārketinga aģentūra no Rīgas. Neliela komanda, pilnīga koncentrācija uz jūsu rezultātiem — bez junioriem, bez pārmaksātiem plāniem.",
+      subtitle: "Esam uz rezultātiem vērsta SEO un digitālā mārketinga aģentūra no Rīgas, kas palīdz uzņēmumiem augt ar skaidrām prioritātēm un izmērāmiem rezultātiem.",
       primaryCta: "Bezmaksas audits",
       secondaryCta: "Ko mēs darām"
     },
@@ -278,37 +260,7 @@ export const translations = {
     blog: {
       label: "// ZINĀŠANU BĀZE",
       title: "NO BLOGA",
-      subtitle: "Praktiski SEO un digitālā mārketinga ieskati — bez liekiem vārdiem, tikai taktika, kas darbojas 2025. gadā.",
-      posts: [
-        {
-          tag: "SEO",
-          date: "Maijs 2025",
-          title: "Kāpēc jūsu Latvijas uzņēmums ir neredzams Google (un kā to labot)",
-          desc: "Lielākā daļa vietējo uzņēmumu Rīgā pieļauj tās pašas 5 tehniskās kļūdas. Šeit ir ātra kontrolsaraksts, lai noskaidrotu, vai jūs arī.",
-          cta: "Lasīt rakstu"
-        },
-        {
-          tag: "Google Ads",
-          date: "Aprīlis 2025",
-          title: "Google Ads 2025. gadā: kas mainījies un kas joprojām darbojas",
-          desc: "AI vadītas solīšanas, Performance Max kampaņas un precīzās atbilstības nāve — kas tiešām svarīgi Baltijas tirgus reklāmdevējiem.",
-          cta: "Lasīt rakstu"
-        },
-        {
-          tag: "Stratēģija",
-          date: "Marts 2025",
-          title: "SEO vai PPC: kurā vispirms ieguldīt mazajam uzņēmumam Latvijā?",
-          desc: "Godīgā atbilde ir atkarīga no jūsu laika grafika, budžeta un konkurences līmeņa. Skaidrojam ar reāliem skaitļiem no Latvijas tirgus.",
-          cta: "Lasīt rakstu"
-        },
-        {
-          tag: "Web",
-          date: "Februāris 2025",
-          title: "Core Web Vitals 2025. gadā: skaidrs ceļvedis uzņēmumu īpašniekiem",
-          desc: "Google lapas pieredzes signāli bez žargona. Plus: kā 5 minūtēs pārbaudīt savu rādītāju un ko darīt, ja tas ir slikts.",
-          cta: "Lasīt rakstu"
-        }
-      ]
+      subtitle: "Praktiski SEO, reklāmas un tīmekļa ieskati, kas palīdz pieņemt skaidrākus digitālās izaugsmes lēmumus."
     },
     faq: {
       label: "// JAUTĀJUMI",
@@ -334,7 +286,11 @@ export const translations = {
       message: "Pastāstiet par savu uzņēmumu — kāds ir jūsu mērķis?",
       submit: "Sūtīt ziņu →",
       info: "",
-      whatsapp: "WhatsApp / Telegram pēc pieprasījuma"
+      whatsapp: "WhatsApp / Telegram pēc pieprasījuma",
+      success: "Paldies — ziņa ir nosūtīta. Drīzumā ar jums sazināsimies.",
+      error: "Ziņu neizdevās nosūtīt. Lūdzu, pēc brīža mēģiniet vēlreiz.",
+      language: "lv",
+      sending: "Sūta ziņu…"
     },
     footer: {
       tagline: "SEO · PPC · Web · Social · E-pasts",

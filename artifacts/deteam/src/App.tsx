@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { motion, AnimatePresence } from "framer-motion";
 import { translations } from "@/lib/translations";
+import { blogArticles, type BlogArticle } from "@/lib/blog-articles";
+import { useSubmitContactMessage } from "@workspace/api-client-react";
 import { 
   BarChart, 
   Search, 
@@ -28,6 +30,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 // ─── Logo Component ──────────────────────────────────────────────────────────
 function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
@@ -250,8 +259,12 @@ function Home() {
   const [lang, setLang] = useState<"en" | "lv">("lv");
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeArticle, setActiveArticle] = useState<BlogArticle | null>(null);
+  const [contactStatus, setContactStatus] = useState<"idle" | "success" | "error">("idle");
+  const contactMutation = useSubmitContactMessage();
 
   const t = translations[lang];
+  const posts = blogArticles[lang];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -261,11 +274,57 @@ function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const isLatvian = lang === "lv";
+    const description = isLatvian
+      ? "DEVTEAM palīdz uzņēmumiem Latvijā augt tiešsaistē ar SEO, Google Ads, tīmekļa izstrādi un digitālo mārketingu."
+      : "DEVTEAM helps businesses in Latvia grow online with SEO, Google Ads, web development and digital marketing.";
+    document.documentElement.lang = lang;
+    document.title = isLatvian
+      ? "DEVTEAM — SEO un digitālais mārketings Latvijā"
+      : "DEVTEAM — SEO & Digital Marketing in Latvia";
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", isLatvian ? "lv_LV" : "en_GB");
+  }, [lang]);
+
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setContactStatus("idle");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const phone = String(formData.get("phone") ?? "").trim();
+
+    try {
+      const result = await contactMutation.mutateAsync({
+        data: {
+          name: String(formData.get("name") ?? "").trim(),
+          email: String(formData.get("email") ?? "").trim(),
+          ...(phone ? { phone } : {}),
+          message: String(formData.get("message") ?? "").trim(),
+          language: lang,
+          companyWebsite: String(formData.get("companyWebsite") ?? ""),
+        },
+      });
+
+      if (!result.ok) {
+        setContactStatus("error");
+        return;
+      }
+
+      form.reset();
+      setContactStatus("success");
+    } catch {
+      setContactStatus("error");
     }
   };
 
@@ -279,12 +338,12 @@ function Home() {
       
       {/* Navigation */}
       <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm py-4" : "bg-transparent py-6"}`}>
-        <div className="container mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo("hero")}>
+        <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between">
+          <button type="button" aria-label={t.nav.home} className="flex items-center gap-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => scrollTo("hero")}>
             <Logo size="md" />
-          </div>
+          </button>
           
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8">
             <button onClick={() => scrollTo("services")} className="text-sm font-medium hover:text-primary transition-colors">{t.nav.services}</button>
             <button onClick={() => scrollTo("about")} className="text-sm font-medium hover:text-primary transition-colors">{t.nav.about}</button>
             <button onClick={() => scrollTo("results")} className="text-sm font-medium hover:text-primary transition-colors">{t.nav.results}</button>
@@ -309,7 +368,14 @@ function Home() {
             <Button onClick={() => scrollTo("contact")} className="bg-primary hover:bg-primary/90 text-white border-0">{t.nav.cta}</Button>
           </div>
 
-          <button className="md:hidden text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            className="lg:hidden h-11 w-11 inline-flex items-center justify-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
         </div>
@@ -317,7 +383,7 @@ function Home() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-lg pt-24 px-6 flex flex-col gap-6 md:hidden">
+        <div id="mobile-navigation" className="fixed inset-0 z-40 bg-background/95 backdrop-blur-lg pt-24 px-6 flex flex-col gap-5 lg:hidden">
           <button onClick={() => scrollTo("services")} className="text-xl font-medium text-left">{t.nav.services}</button>
           <button onClick={() => scrollTo("about")} className="text-xl font-medium text-left">{t.nav.about}</button>
           <button onClick={() => scrollTo("results")} className="text-xl font-medium text-left">{t.nav.results}</button>
@@ -325,10 +391,10 @@ function Home() {
           <button onClick={() => scrollTo("contact")} className="text-xl font-medium text-left">{t.nav.contact}</button>
           
           <div className="flex items-center gap-4 mt-4">
-            <span className="text-muted-foreground">Language:</span>
-            <button onClick={() => setLang("lv")} className={`text-lg font-bold ${lang === "lv" ? "text-primary" : "text-foreground"}`}>LV</button>
+            <span className="text-muted-foreground">{t.nav.language}:</span>
+            <button type="button" onClick={() => setLang("lv")} className={`min-h-11 min-w-11 text-lg font-bold ${lang === "lv" ? "text-primary" : "text-foreground"}`}>LV</button>
             <span className="text-border">|</span>
-            <button onClick={() => setLang("en")} className={`text-lg font-bold ${lang === "en" ? "text-primary" : "text-foreground"}`}>EN</button>
+            <button type="button" onClick={() => setLang("en")} className={`min-h-11 min-w-11 text-lg font-bold ${lang === "en" ? "text-primary" : "text-foreground"}`}>EN</button>
           </div>
           
           <Button onClick={() => scrollTo("contact")} size="lg" className="mt-8 w-full">{t.nav.cta}</Button>
@@ -336,7 +402,7 @@ function Home() {
       )}
 
       {/* Hero Section */}
-      <section id="hero" className="min-h-[88vh] md:min-h-0 pt-28 pb-16 md:pt-48 md:pb-32 px-4 sm:px-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+      <section id="hero" className="min-h-[88svh] md:min-h-0 pt-28 pb-16 md:pt-48 md:pb-32 px-4 sm:px-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
         {/* Background image — positioned absolutely, behind content */}
         <img
           src="/hero-bg.png?v=5"
@@ -359,7 +425,7 @@ function Home() {
           className="max-w-4xl w-full"
         >
           <p className="text-xs sm:text-sm font-medium tracking-widest text-primary uppercase mb-4 md:mb-6">{t.hero.tagline}</p>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-5 md:mb-6 leading-[1.1]">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-5 md:mb-6 leading-[1.1] text-balance">
             {t.hero.title.split("\n").map((line, i) => <span key={i} className="block">{line}</span>)}
           </h1>
           <p className="text-base sm:text-xl md:text-2xl text-muted-foreground mb-8 md:mb-10 max-w-2xl mx-auto leading-relaxed">
@@ -541,32 +607,54 @@ function Home() {
             <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">{t.blog.subtitle}</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-            {t.blog.posts.map((post, i) => (
+            {posts.map((post, i) => (
               <motion.div
-                key={i}
+                key={post.slug}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card className="bg-card border-border hover:border-primary/50 transition-all h-full group cursor-pointer">
-                  <CardContent className="p-5 md:p-6 flex flex-col h-full">
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="text-xs font-bold px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20 uppercase tracking-wide">{post.tag}</span>
-                      <span className="text-xs text-muted-foreground">{post.date}</span>
-                    </div>
-                    <h3 className="text-base font-bold mb-3 leading-snug group-hover:text-primary transition-colors flex-1">{post.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">{post.desc}</p>
-                    <span className="text-sm font-semibold text-primary flex items-center gap-1 mt-auto">
-                      {post.cta} <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </CardContent>
-                </Card>
+                <button
+                  type="button"
+                  onClick={() => setActiveArticle(post)}
+                  aria-label={`${post.cta}: ${post.title}`}
+                  className="w-full h-full text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Card className="bg-card border-border hover:border-primary/50 transition-all h-full group">
+                    <CardContent className="p-5 md:p-6 flex flex-col h-full">
+                      <div className="flex flex-wrap items-center gap-2 mb-4">
+                        <span className="text-xs font-bold px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20 uppercase tracking-wide">{post.tag}</span>
+                        <span className="text-xs text-muted-foreground">{post.date}</span>
+                      </div>
+                      <h3 className="text-base font-bold mb-3 leading-snug group-hover:text-primary transition-colors flex-1">{post.title}</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-4">{post.desc}</p>
+                      <span className="text-sm font-semibold text-primary flex items-center gap-1 mt-auto">
+                        {post.cta} <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </button>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
+
+      <Dialog open={Boolean(activeArticle)} onOpenChange={(open) => { if (!open) setActiveArticle(null); }}>
+        {activeArticle && (
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-3xl max-h-[85dvh] overflow-y-auto p-5 sm:p-8">
+            <DialogHeader className="pr-7 text-left">
+              <p className="text-xs font-bold uppercase tracking-widest text-primary">{activeArticle.tag} · {activeArticle.date}</p>
+              <DialogTitle className="text-xl sm:text-2xl md:text-3xl leading-tight">{activeArticle.title}</DialogTitle>
+              <DialogDescription className="text-sm sm:text-base">{activeArticle.desc}</DialogDescription>
+            </DialogHeader>
+            <article className="space-y-4 text-sm sm:text-base leading-relaxed text-muted-foreground">
+              {activeArticle.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </article>
+          </DialogContent>
+        )}
+      </Dialog>
 
       {/* FAQ Section */}
       <section className="py-16 md:py-24 px-4 sm:px-6 container mx-auto max-w-3xl">
@@ -617,12 +705,28 @@ function Home() {
               </div>
             </div>
             
-            <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-              <Input placeholder={t.contact.name} className="h-14 bg-background border-border" />
-              <Input type="email" placeholder={t.contact.email} className="h-14 bg-background border-border" />
-              <Input type="tel" placeholder={t.contact.phone} className="h-14 bg-background border-border" />
-              <Textarea placeholder={t.contact.message} className="min-h-[140px] bg-background border-border resize-none" />
-              <Button type="submit" size="lg" className="w-full h-14 text-lg mt-4">{t.contact.submit}</Button>
+            <form className="space-y-4" onSubmit={submitContactForm}>
+              <Input name="name" autoComplete="name" aria-label={t.contact.name} placeholder={t.contact.name} required maxLength={120} className="h-14 bg-background border-border" />
+              <Input name="email" type="email" autoComplete="email" aria-label={t.contact.email} placeholder={t.contact.email} required maxLength={254} className="h-14 bg-background border-border" />
+              <Input name="phone" type="tel" autoComplete="tel" aria-label={t.contact.phone} placeholder={t.contact.phone} maxLength={40} className="h-14 bg-background border-border" />
+              <Textarea name="message" aria-label={t.contact.message} placeholder={t.contact.message} required minLength={10} maxLength={5000} className="min-h-[140px] bg-background border-border resize-y" />
+              <div aria-hidden="true" className="absolute h-px w-px -left-[10000px] overflow-hidden">
+                <label htmlFor="contact-company-website">Website</label>
+                <input id="contact-company-website" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+              {contactStatus === "success" && (
+                <p role="status" aria-live="polite" className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">
+                  {t.contact.success}
+                </p>
+              )}
+              {contactStatus === "error" && (
+                <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                  {t.contact.error}
+                </p>
+              )}
+              <Button type="submit" disabled={contactMutation.isPending} size="lg" className="w-full min-h-14 text-base sm:text-lg mt-4">
+                {contactMutation.isPending ? t.contact.sending : t.contact.submit}
+              </Button>
             </form>
           </div>
         </div>

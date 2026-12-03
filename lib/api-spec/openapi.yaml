@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: contact
+    description: Public contact form
 paths:
   /healthz:
     get:
@@ -24,6 +26,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /contact:
+    post:
+      operationId: submitContactMessage
+      tags: [contact]
+      summary: Submit a contact request
+      description: Validates a contact request and forwards it to the DEVTEAM inbox.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactMessageInput"
+      responses:
+        "200":
+          description: Contact request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactMessageResponse"
+        "400":
+          description: Invalid contact request
+        "429":
+          description: Too many requests
+        "502":
+          description: Email delivery failed
 components:
   schemas:
     HealthStatus:
@@ -33,4 +60,40 @@ components:
           type: string
       required:
         - status
+    ContactMessageInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 40
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        language:
+          type: string
+          enum: [en, lv]
+        companyWebsite:
+          type: string
+          maxLength: 200
+      required:
+        - name
+        - email
+        - message
+        - language
+    ContactMessageResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+        - ok
 
