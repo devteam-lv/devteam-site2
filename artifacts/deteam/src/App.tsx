@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { motion, AnimatePresence } from "framer-motion";
 import { translations } from "@/lib/translations";
 import { blogArticles, type BlogArticle } from "@/lib/blog-articles";
-import { useSubmitContactMessage } from "@workspace/api-client-react";
 import { 
   BarChart, 
   Search, 
@@ -19,15 +18,15 @@ import {
   ChevronDown,
   ArrowRight,
   CheckCircle2,
-  Linkedin
+  Linkedin,
+  MapPin,
+  MessageCircle,
 } from "lucide-react";
 
 const queryClient = new QueryClient();
 
 // UI Components
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -260,8 +259,6 @@ function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeArticle, setActiveArticle] = useState<BlogArticle | null>(null);
-  const [contactStatus, setContactStatus] = useState<"idle" | "success" | "error">("idle");
-  const contactMutation = useSubmitContactMessage();
 
   const t = translations[lang];
   const posts = blogArticles[lang];
@@ -293,38 +290,6 @@ function Home() {
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setContactStatus("idle");
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const phone = String(formData.get("phone") ?? "").trim();
-
-    try {
-      const result = await contactMutation.mutateAsync({
-        data: {
-          name: String(formData.get("name") ?? "").trim(),
-          email: String(formData.get("email") ?? "").trim(),
-          ...(phone ? { phone } : {}),
-          message: String(formData.get("message") ?? "").trim(),
-          language: lang,
-          companyWebsite: String(formData.get("companyWebsite") ?? ""),
-        },
-      });
-
-      if (!result.ok) {
-        setContactStatus("error");
-        return;
-      }
-
-      form.reset();
-      setContactStatus("success");
-    } catch {
-      setContactStatus("error");
     }
   };
 
@@ -683,51 +648,46 @@ function Home() {
       {/* Contact Section */}
       <section id="contact" className="py-16 md:py-24 px-4 sm:px-6 bg-primary/5 relative overflow-hidden">
         <div className="container mx-auto max-w-5xl bg-card border border-border rounded-2xl md:rounded-3xl p-6 sm:p-8 md:p-16 shadow-2xl relative z-10">
-          <div className="grid md:grid-cols-2 gap-10 md:gap-16">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
             <div>
               <p className="text-xs font-bold tracking-widest text-primary uppercase mb-3">{t.contact.label}</p>
               <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold mb-4 md:mb-6">{t.contact.title}</h2>
-              <p className="text-base md:text-lg text-muted-foreground mb-6 md:mb-8">{t.contact.subtitle}</p>
-              
-              <div className="space-y-4 text-muted-foreground">
-                <div className="flex items-center gap-4">
-                  <Mail className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span>info@devteam.lv</span>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="w-5 h-5 flex items-center justify-center bg-primary rounded-full text-white text-[10px] font-bold flex-shrink-0">LV</div>
-                  <span>Riga, Latvia — remote-first</span>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="w-5 h-5 flex items-center justify-center border border-primary/40 rounded text-primary text-[10px] font-bold flex-shrink-0">W</div>
-                  <span>{t.contact.whatsapp}</span>
-                </div>
+              <p className="text-base md:text-lg text-muted-foreground">{t.contact.subtitle}</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <a
+                href="mailto:info@devteam.lv"
+                className="group sm:col-span-2 rounded-2xl border border-border bg-background/70 p-5 sm:p-6 transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="flex items-center justify-between gap-3">
+                  <span>
+                    <span className="block text-sm text-muted-foreground">{t.contact.emailLabel}</span>
+                    <span className="mt-1 block break-all text-lg font-semibold text-foreground">info@devteam.lv</span>
+                  </span>
+                  <ArrowRight className="h-5 w-5 flex-shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+                <span className="mt-4 block text-sm font-medium text-primary">{t.contact.emailAction}</span>
+              </a>
+
+              <div className="rounded-2xl border border-border bg-background/70 p-5">
+                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <MapPin className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="text-sm text-muted-foreground">{t.contact.locationLabel}</p>
+                <p className="mt-1 font-semibold text-foreground">{t.contact.location}</p>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-background/70 p-5">
+                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="text-sm text-muted-foreground">{t.contact.messagingLabel}</p>
+                <p className="mt-1 font-semibold text-foreground">{t.contact.whatsapp}</p>
               </div>
             </div>
-            
-            <form className="space-y-4" onSubmit={submitContactForm}>
-              <Input name="name" autoComplete="name" aria-label={t.contact.name} placeholder={t.contact.name} required maxLength={120} className="h-14 bg-background border-border" />
-              <Input name="email" type="email" autoComplete="email" aria-label={t.contact.email} placeholder={t.contact.email} required maxLength={254} className="h-14 bg-background border-border" />
-              <Input name="phone" type="tel" autoComplete="tel" aria-label={t.contact.phone} placeholder={t.contact.phone} maxLength={40} className="h-14 bg-background border-border" />
-              <Textarea name="message" aria-label={t.contact.message} placeholder={t.contact.message} required minLength={10} maxLength={5000} className="min-h-[140px] bg-background border-border resize-y" />
-              <div aria-hidden="true" className="absolute h-px w-px -left-[10000px] overflow-hidden">
-                <label htmlFor="contact-company-website">Website</label>
-                <input id="contact-company-website" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" />
-              </div>
-              {contactStatus === "success" && (
-                <p role="status" aria-live="polite" className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">
-                  {t.contact.success}
-                </p>
-              )}
-              {contactStatus === "error" && (
-                <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                  {t.contact.error}
-                </p>
-              )}
-              <Button type="submit" disabled={contactMutation.isPending} size="lg" className="w-full min-h-14 text-base sm:text-lg mt-4">
-                {contactMutation.isPending ? t.contact.sending : t.contact.submit}
-              </Button>
-            </form>
           </div>
         </div>
       </section>

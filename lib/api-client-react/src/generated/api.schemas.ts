@@ -9,35 +9,3 @@ export interface HealthStatus {
   status: string;
 }
 
-export type ContactMessageInputLanguage = typeof ContactMessageInputLanguage[keyof typeof ContactMessageInputLanguage];
-
-
-export const ContactMessageInputLanguage = {
-  en: 'en',
-  lv: 'lv',
-} as const;
-
-export interface ContactMessageInput {
-  /**
-     * @minLength 1
-     * @maxLength 120
-     */
-  name: string;
-  /** @maxLength 254 */
-  email: string;
-  /** @maxLength 40 */
-  phone?: string;
-  /**
-     * @minLength 10
-     * @maxLength 5000
-     */
-  message: string;
-  language: ContactMessageInputLanguage;
-  /** @maxLength 200 */
-  companyWebsite?: string;
-}
-
-export interface ContactMessageResponse {
-  ok: boolean;
-}
-

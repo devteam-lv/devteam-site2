@@ -17,34 +17,3 @@ export const HealthCheckResponse = zod.object({
 })
 
 
-/**
- * Validates a contact request and forwards it to the DEVTEAM inbox.
- * @summary Submit a contact request
- */
-export const submitContactMessageBodyNameMax = 120;
-
-export const submitContactMessageBodyEmailMax = 254;
-
-export const submitContactMessageBodyPhoneMax = 40;
-
-export const submitContactMessageBodyMessageMin = 10;
-export const submitContactMessageBodyMessageMax = 5000;
-
-export const submitContactMessageBodyCompanyWebsiteMax = 200;
-
-
-
-export const SubmitContactMessageBody = zod.object({
-  "name": zod.string().min(1).max(submitContactMessageBodyNameMax),
-  "email": zod.string().email().max(submitContactMessageBodyEmailMax),
-  "phone": zod.string().max(submitContactMessageBodyPhoneMax).optional(),
-  "message": zod.string().min(submitContactMessageBodyMessageMin).max(submitContactMessageBodyMessageMax),
-  "language": zod.enum(['en', 'lv']),
-  "companyWebsite": zod.string().max(submitContactMessageBodyCompanyWebsiteMax).optional()
-})
-
-export const SubmitContactMessageResponse = zod.object({
-  "ok": zod.boolean()
-})
-
-
